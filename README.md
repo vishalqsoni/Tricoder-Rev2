@@ -76,7 +76,7 @@ The full build story, with photos and videos, is on Hackster: [Star Trek Tricord
 | Reed switch and AO3407A MOSFET | Switches the power on when the lid opens |
 | 20-pin FFC cable, 1 mm pitch, with 2 connectors | Joins the two main boards |
 
-The schematics and board files are in [Tricoder-Rev2-Circuits](https://github.com/vishalqsoni/Tricoder-Rev2-Circuits).
+The schematics and board files are in [Tricoder-Rev3-Circuits](https://github.com/vishalqsoni/Tricoder-Rev3-Circuits).
 
 ## Wiring
 
@@ -299,7 +299,7 @@ The camera code can be tried by setting `USE_CAMERA` to `1` in `config.h`. It al
 
 | Project | Contents |
 |---|---|
-| [Tricoder-Rev2-Circuits](https://github.com/vishalqsoni/Tricoder-Rev2-Circuits) | KiCad files of the main board, the sensor panel and the LED board |
+| [Tricoder-Rev3-Circuits](https://github.com/vishalqsoni/Tricoder-Rev3-Circuits) | KiCad files of the main board, the sensor panel and the LED board |
 | [TR-109](https://github.com/directive0/TR-109) by Chris "directive0" Barrett | The 3D model that the case is based on |
 
 ## Credits
