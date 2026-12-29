@@ -306,12 +306,12 @@ The camera code can be tried by setting `USE_CAMERA` to `1` in `config.h`. It al
 | Project | Contents |
 |---|---|
 | [Tricoder-Rev2-Circuits](https://github.com/vishalqsoni/Tricoder-Rev2-Circuits) | KiCad files of the main board, the sensor panel and the LED board |
-| [TR-109](https://github.com/directive0/TR-109) by Chris "directive0" Barrett | The 3D model that the case is based on |
+| [TR-109](https://github.com/directive0/TR-109) by Chris "directive0" Barrett | The 3D model of the case |
 
 ## Credits
 
 - **Firmware and electronics:** [Vishal Soni](https://github.com/vishalqsoni)
-- **Case:** based on the [TR-109](https://github.com/directive0/TR-109) by Chris "directive0" Barrett (MIT license)
+- **Case:** the [TR-109](https://github.com/directive0/TR-109) by Chris "directive0" Barrett (MIT license), printed without changes to the design
 - **Breadboard picture:** made with [Fritzing](https://fritzing.org), with parts by Adafruit, GOKUX, Dean Cording and John De Cristofaro
 - **LCARS backgrounds:** some of them come from [picorderOS](https://github.com/directive0/picorderOS)
 - **3D printing service:** [JustWay](https://justway.com)
