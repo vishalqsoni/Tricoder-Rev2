@@ -53,6 +53,7 @@ Rev 3 is the new version of the Tricorder. It adds:
 - **More LED animations:** 9 timed effects on 35 WS2812B LEDs, including chases, ping-pong, a fading comet, blinks and a startup color sequence.
 - **LCARS screen animations:** a 31-frame startup animation, a 15-frame scanning animation, and an alert that types itself out.
 - **5 audio clips:** startup, click, scanning, alarm and a funny clip, played by the JQ6500 module.
+- **Red LED alert:** all 35 LEDs turn red while the alert screen is showing.
 
 ---
 
@@ -76,7 +77,7 @@ Every hardware feature lives in its own module with a small, consistent API (`in
 | LED Animations | Multi-pattern WS2812B effects on two strips, fully non-blocking |
 | Audio Feedback | 5 audio clips via JQ6500 MP3 module: startup, click, scanning, alarm, and a funny clip |
 | Scanning Mode | 15-frame full-screen animation loop with sound effect |
-| Alert Mode | Typewriter-style warning text with synchronized alarm audio |
+| Alert Mode | Typewriter-style warning text with synchronized alarm audio and all LEDs red |
 | Camera | OV2640 live viewfinder decoded from JPEG to the TFT |
 
 ---
@@ -166,7 +167,7 @@ Power on
 
 ```
 loop()
- ├── led_run()                     ← always animates LEDs (if enabled)
+ ├── led_run() / led_alert()       ← animates LEDs (if enabled), all red during an alert
  ├── alertRun()                    ← if alert active: draw + return (highest priority)
  ├── scanningRun()                 ← if scanning active: draw frame + return
  ├── mcp_read()                    ← one I²C read gives all 6 touch states
@@ -192,7 +193,7 @@ When a mode ends, a `returnedFromScan` / `returnedFromAlert` flag triggers a one
 
 ### `main.ino` — Entry Point
 
-**291 lines. The conductor — owns hardware setup and input routing, no feature logic.**
+**292 lines. The conductor — owns hardware setup and input routing, no feature logic.**
 
 - **Globals:** the `Adafruit_ST7735 tft` object (CS=4, DC=5, RST=6), the `Audio` object on `Serial2` (RX=44, TX=43), a `buttonLock[6]` debounce array, and `returnedFromScan` / `returnedFromAlert` redraw flags.
 - **`setup()`** initializes every module in dependency order (see [Boot Sequence](#boot-sequence)). SPI runs at 27 MHz for fast full-screen bitmap pushes. Sensors start *inactive* — they only consume power when their screen is open.
@@ -253,7 +254,7 @@ Each effect keeps its own timestamp and advances only when its interval has elap
 - **Strip 1:** red pixel ping-pong (pixels 0↔1, 1.5 s) · blue ping-pong (2↔3, 1.7 s) · two cyan chases running toward each other (pixels 4–7 and 8–11, 120 ms) · a green "comet" with a 4-step fading tail (pixels 12–17, 120 ms) · pixels 18–19 solid yellow.
 - **Strip 2:** status pixels (green/yellow) · fast red blink (500 ms) · green chase (200 ms) · yellow bounce with direction flip (150 ms) · slow blue blink (1 s) · a one-way startup sequence that steps yellow → orange → red once and latches · solid red + cyan indicators.
 - **`led_setEnabled(false)`** clears both strips immediately (`led_off()`) — this is the LED toggle button, saving roughly 350 mA of battery draw.
-- **`led_alert()`** floods both strips solid red for alert mode.
+- **`led_alert()`** sets both strips to red. `main.ino` calls it instead of `led_run()` while the alert is showing. It uses about two thirds of full brightness, so all 35 LEDs together draw about the same current as the normal animations.
 
 ### `audio.cpp` / `audio.h` — JQ6500 Sound
 
@@ -363,7 +364,7 @@ INA219 sampled every 200 ms; current and power smoothed with an exponential movi
 15-frame full-screen animation at ~25 fps for 16 s, with scanning audio (track 4).
 
 ### Alert Mode
-Triggered from pad F1F2 at any time. Alarm audio + three warning lines typed out character by character, looping for 7 s, then automatic return to the menu.
+Triggered from pad F1F2 at any time. Alarm audio, all LEDs red (if they are switched on), and three warning lines typed out character by character, looping for 7 s, then automatic return to the menu.
 
 ### LED Control
 Pad E toggles all WS2812B animations. Off state cuts roughly 350 mA of draw, significantly extending battery life.

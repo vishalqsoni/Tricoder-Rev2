@@ -31,7 +31,7 @@ void led_setEnabled(bool state);
 bool led_isEnabled();
 
 // ===== MODES =====
-// Sets all 35 LEDs to red. Ready for alert mode, but main.ino does not call it yet.
+// Sets all 35 LEDs to red. Called instead of led_run() while the alert is showing.
 void led_alert();
 
 // ===== OFF =====

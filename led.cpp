@@ -240,12 +240,16 @@ void led_run() {
 // ================= ALERT ================================//
 //////////////////////////////////////////////////////////////
 
-// Fills both strips with red. main.ino does not call this yet, so the normal LED
-// animations keep running during an alert.
+// Fills both strips with red. main.ino calls this instead of led_run() while the
+// alert is showing. If the LEDs are switched off with pad E, they stay off.
 void led_alert() {
 
-  for (uint8_t i = 0; i < COUNT_1; i++) strip1.setPixelColor(i, RED);
-  for (uint8_t i = 0; i < COUNT_2; i++) strip2.setPixelColor(i, RED);
+  // 170 of 255 instead of full red: with all 35 LEDs lit, this draws about the
+  // same current as the normal animations, so the battery is not loaded more.
+  uint32_t alertRed = strip1.Color(170, 0, 0);
+
+  for (uint8_t i = 0; i < COUNT_1; i++) strip1.setPixelColor(i, alertRed);
+  for (uint8_t i = 0; i < COUNT_2; i++) strip2.setPixelColor(i, alertRed);
 
   strip1.show();
   strip2.show();
