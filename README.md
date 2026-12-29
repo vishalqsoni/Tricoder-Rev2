@@ -12,6 +12,8 @@
 
 **Rev 3 is the final version of this project.** The repository started with Rev 2, so its address may still say `Tricoder-Rev2`. The code in it is Rev 3.
 
+**Which branch?** `main` has the stable firmware version. The current code files are in `rev3-documented-code`, until [pull request #1](https://github.com/vishalqsoni/Tricoder-Rev2/pull/1) is merged.
+
 The full build story, with photos and videos, is on Hackster: [Star Trek Tricorder: A Forgotten Build Brought Back to Life](https://www.hackster.io/iwantmyspace2002/star-trek-tricorder-a-forgotten-build-brought-back-to-life-8a4cb5).
 
 ## Table of Contents
@@ -115,11 +117,11 @@ Three custom boards are a lot for a first build. You can also build the Tricorde
 
 ![Wiring of the Tricorder on a breadboard, made with Fritzing](docs/breadboard_overview.png)
 
-The picture is made with [Fritzing](https://fritzing.org). To look closer or change something, open [tricorder_breadboard.fzz](docs/tricorder_breadboard.fzz) in Fritzing.
+The pictures are made with [Fritzing](https://fritzing.org). To look closer or change something, open [tricorder_breadboard.fzz](docs/tricorder_breadboard.fzz) in Fritzing.
 
 You need a XIAO ESP32S3, a 1.8" ST7735 display, an MCP23008 in the 18-pin DIP package, five TTP223 touch pads, two 4.7 kΩ resistors, a BME280 module, WS2812B LED strips, and a JQ6500 with a small speaker. The power comes from the USB-C cable, so no battery, charger or booster is needed.
 
-Upload the firmware first. Then add one part at a time, and check it before you go on:
+Upload the firmware first. Then add one part at a time, and check it before you go on. The number of a step opens a picture with all its wires:
 
 | Step | Add | Check |
 |---|---|---|
