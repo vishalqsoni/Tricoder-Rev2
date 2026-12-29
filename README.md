@@ -1,4 +1,4 @@
-# Tricorder — Rev 2
+# Tricorder — Rev 3
 
 > A functional Star Trek Tricorder replica powered by the Seeed Studio XIAO ESP32S3 Sense. Features a full LCARS-style UI, multi-sensor environmental monitoring, animated GIF playback, capacitive touch navigation, WS2812B LED control, and synchronized audio — all running on a compact embedded system.
 
@@ -8,10 +8,11 @@
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 ---
-<img width="3024" height="3024" alt="Tricorder Rev 2" src="https://github.com/user-attachments/assets/f29d8313-310d-4ffa-adbf-023179df9996" />
+<img width="3024" height="3024" alt="Tricorder Rev 3" src="https://github.com/user-attachments/assets/f29d8313-310d-4ffa-adbf-023179df9996" />
 
 ## Table of Contents
 
+- [What's New in Rev 3](#whats-new-in-rev-3)
 - [Overview](#overview)
 - [Features](#features)
 - [Hardware](#hardware)
@@ -45,9 +46,19 @@
 
 ---
 
+## What's New in Rev 3
+
+Rev 3 is the new version of the Tricorder. It adds:
+
+- **More LED animations:** 9 timed effects on 35 WS2812B LEDs, including chases, ping-pong, a fading comet, blinks and a startup color sequence.
+- **LCARS screen animations:** a 31-frame startup animation, a 15-frame scanning animation, and an alert that types itself out.
+- **5 audio clips:** startup, click, scanning, alarm and a funny clip, played by the JQ6500 module.
+
+---
+
 ## Overview
 
-Rev 2 is a significant upgrade over the original Tricorder project, moving beyond a visual prop into a device with real functionality. The firmware drives a full interactive system — environmental sensing, power monitoring, animated UI, sound effects, and capacitive touch input — all coordinated through a modular codebase running on the XIAO ESP32S3.
+Rev 3 is a significant upgrade over the original Tricorder project, moving beyond a visual prop into a device with real functionality. The firmware drives a full interactive system — environmental sensing, power monitoring, animated UI, sound effects, and capacitive touch input — all coordinated through a modular codebase running on the XIAO ESP32S3.
 
 Every hardware feature lives in its own module with a small, consistent API (`init` → `setActive`/`start` → `run` → getters). The main sketch (`main.ino`) only wires modules together and routes touch input — it contains almost no feature logic itself.
 
@@ -63,7 +74,7 @@ Every hardware feature lives in its own module with a small, consistent API (`in
 | Power Monitoring | Live voltage, current, power, and battery percentage via INA219 |
 | Touch Navigation | 6× TTP223 capacitive pads read through an MCP23008 I²C GPIO expander |
 | LED Animations | Multi-pattern WS2812B effects on two strips, fully non-blocking |
-| Audio Feedback | Click, alarm, scanning, and startup sounds via JQ6500 MP3 module |
+| Audio Feedback | 5 audio clips via JQ6500 MP3 module: startup, click, scanning, alarm, and a funny clip |
 | Scanning Mode | 15-frame full-screen animation loop with sound effect |
 | Alert Mode | Typewriter-style warning text with synchronized alarm audio |
 | Camera | OV2640 live viewfinder decoded from JPEG to the TFT |
@@ -367,8 +378,8 @@ Live OV2640 viewfinder module is complete (`camera_tft.cpp`); menu integration i
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/vishalqsoni/Tricoder-Rev2.git
-cd Tricoder-Rev2
+git clone https://github.com/vishalqsoni/Tricoder-Rev3.git
+cd Tricoder-Rev3
 ```
 
 ### 2. Install the Arduino board package
