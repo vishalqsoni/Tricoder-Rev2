@@ -21,6 +21,10 @@ void scanningOpen() {
   displayPicture(SCANNING_PICTURES[0]);
 }
 
+const uint16_t *scanningFirstPicture() {
+  return SCANNING_PICTURES[0];
+}
+
 bool scanningUpdate() {
   uint32_t elapsed = millis() - startMs;
   if (elapsed >= SCANNING_DURATION_MS) return false;

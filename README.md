@@ -200,12 +200,14 @@ INA219 not found
 
 | Menu entry | What you see |
 |---|---|
-| `CAMERA` | `CAMERA OFFLINE`. The camera screen is not finished yet. |
 | `SCAN` | The scanning animation with its sound, for 16 seconds |
 | `PRESS` | Air pressure in hPa |
 | `ALT` | Altitude in meters, estimated from the pressure |
 | `TEMP` | Temperature in °C |
 | `BATT` | Voltage, current, power and charge of the battery |
+| `FUNNY` | A starship picture and a Star Trek audio clip, just for fun |
+
+The camera screen is not finished yet, so `CAMERA` is only in the menu when `USE_CAMERA` is `1` in `config.h`.
 
 - `BIO` and `GEO` move through the menu, and `MET` opens an entry. On every other screen, `BIO` and `GEO` go back to the menu.
 - `E` switches the lights off and on. With the lights off, the battery lasts longer.
@@ -264,6 +266,7 @@ Tricorder/                    The sketch. Open Tricorder.ino in the Arduino IDE.
 ├── battery_screen            Battery values and charge bar
 ├── scanning_screen           Scanning animation
 ├── alert_screen              Alert that types a warning
+├── funny_screen              FUNNY: starship and audio clip
 ├── camera_screen             Camera (not finished, switched off in config.h)
 │
 └── graphics/                 All pictures the firmware shows

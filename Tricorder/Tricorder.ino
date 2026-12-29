@@ -20,6 +20,7 @@
  *   menu_screen          main menu
  *   sensor_screen        pressure, altitude and temperature
  *   battery_screen       battery
+ *   funny_screen         FUNNY: starship and a Star Trek audio clip
  *   scanning_screen      scanning animation
  *   alert_screen         alert
  *   camera_screen        camera (not finished yet, see config.h)
@@ -40,6 +41,7 @@
 #include "alert_screen.h"
 #include "battery_screen.h"
 #include "camera_screen.h"
+#include "funny_screen.h"
 #include "menu_screen.h"
 #include "scanning_screen.h"
 #include "sensor_screen.h"
@@ -90,6 +92,7 @@ void openScreen(Screen screen) {
     case SCREEN_ALERT:    alertOpen();    break;
     case SCREEN_BATTERY:  batteryOpen();  break;
     case SCREEN_CAMERA:   cameraOpen();   break;
+    case SCREEN_FUNNY:    funnyOpen();    break;
 
     case SCREEN_PRESSURE:
     case SCREEN_ALTITUDE:
@@ -108,6 +111,7 @@ bool updateScreen() {
     case SCREEN_ALERT:    return alertUpdate();
     case SCREEN_BATTERY:  batteryUpdate(); return true;
     case SCREEN_CAMERA:   cameraUpdate();  return true;
+    case SCREEN_FUNNY:    return true;  // A still picture; the clip plays by itself
 
     case SCREEN_PRESSURE:
     case SCREEN_ALTITUDE:
@@ -144,6 +148,7 @@ void handleTouch(TouchPad pad) {
   else if (pad == PAD_SELECT) {
     openScreen(menuSelected());
     if (currentScreen == SCREEN_SCANNING) sound = SOUND_SCANNING;
+    if (currentScreen == SCREEN_FUNNY)    sound = SOUND_FUNNY;
   }
 
   audioPlay(sound);

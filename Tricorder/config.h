@@ -8,7 +8,7 @@
 
 // ===== CAMERA =====
 // 1 switches the camera screen on. It also needs the JPEGDecoder library, and PSRAM
-// enabled in the Tools menu. With 0, the CAMERA entry only shows a message.
+// enabled in the Tools menu. With 0, the CAMERA entry is not in the menu.
 #ifndef USE_CAMERA
 #define USE_CAMERA 0
 #endif

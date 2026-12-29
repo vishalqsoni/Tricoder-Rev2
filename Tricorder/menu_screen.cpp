@@ -6,6 +6,7 @@
  */
 
 #include "menu_screen.h"
+#include "config.h"
 #include "display.h"
 #include "graphics/menu_frame.h"
 
@@ -15,12 +16,15 @@ struct MenuEntry {
 };
 
 static const MenuEntry MENU[] = {
-  {"CAMERA", SCREEN_CAMERA},
+#if USE_CAMERA
+  {"CAMERA", SCREEN_CAMERA},  // Only in the menu when the camera is switched on in config.h
+#endif
   {"SCAN",   SCREEN_SCANNING},
   {"PRESS",  SCREEN_PRESSURE},
   {"ALT",    SCREEN_ALTITUDE},
   {"TEMP",   SCREEN_TEMPERATURE},
-  {"BATT",   SCREEN_BATTERY}
+  {"BATT",   SCREEN_BATTERY},
+  {"FUNNY",  SCREEN_FUNNY}
 };
 constexpr int8_t MENU_SIZE = sizeof(MENU) / sizeof(MENU[0]);
 

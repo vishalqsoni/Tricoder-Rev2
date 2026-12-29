@@ -16,7 +16,7 @@
 enum Sound : uint8_t {
   SOUND_ALARM    = 1,  // alarm.wav        (1.4 s)
   SOUND_CLICK    = 2,  // clicking.wav     (0.6 s)
-  SOUND_FUNNY    = 3,  // Data talks.wav   (19 s), not used yet
+  SOUND_FUNNY    = 3,  // Data talks.wav   (19 s), FUNNY screen
   SOUND_SCANNING = 4,  // scanning.wav     (15 s)
   SOUND_STARTUP  = 5   // startup.wav      (17 s)
 };
