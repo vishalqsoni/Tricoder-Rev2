@@ -10,7 +10,7 @@
 
 <img width="3024" height="3024" alt="Tricorder Rev 3" src="https://github.com/user-attachments/assets/f29d8313-310d-4ffa-adbf-023179df9996" />
 
-**Rev 3 is the final version of this project.** The repository started with Rev 2 and was called `Tricoder-Rev2`. Old links with that name still lead here.
+**Rev 3 is the final version of this project.** It is a different and more efficient version than Rev 2, with WS2812B light animations, LCARS-style graphics and video animations that run from frames in header files.
 
 **Which branch?** `main` has the stable firmware version. The current code files are in `rev3-documented-code`, until [pull request #1](https://github.com/vishalqsoni/Tricoder-Rev3/pull/1) is merged.
 
@@ -37,7 +37,9 @@ The full build story, with photos and videos, is on Hackster: [Star Trek Tricord
 ## What's New in Rev 3
 
 - **Moving lights:** 35 WS2812B LEDs with several patterns at the same time: running dots, a comet with a fading tail, blinking lights, and a dot that moves back and forth. During an alert, all of them turn red.
-- **Screen animations:** a 31-picture startup animation, a scanning animation, and an alert that types itself out.
+- **LCARS-style graphics:** frames and backgrounds in the style of the Star Trek computer screens.
+- **Video animations:** 31 frames for the startup and 15 for the scan. Every frame is a picture in its own header file, in `Tricorder/graphics/`, and the firmware shows them one after another.
+- **Alert:** a warning text that types itself out.
 - **Sound:** 5 audio clips on a JQ6500 module: startup, click, scanning, alarm and a funny clip.
 - **Two more touch pads:** `E` switches the lights, and `F1F2` starts the alert.
 - **Battery screen:** voltage, current, power and a charge bar.
