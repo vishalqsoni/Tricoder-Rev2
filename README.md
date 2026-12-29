@@ -113,7 +113,9 @@ You can leave parts out. The Tricorder starts without them, and a screen whose s
 
 Three custom boards are a lot for a first build. You can also build the Tricorder on a breadboard with ready-made modules. The pins are the same as on the custom boards, so the same firmware runs without any changes.
 
-![Wiring of the Tricorder on a breadboard](docs/breadboard_overview.png)
+![Wiring of the Tricorder on a breadboard, made with Fritzing](docs/breadboard_overview.png)
+
+The picture is made with [Fritzing](https://fritzing.org). To look closer or change something, open [tricorder_breadboard.fzz](docs/tricorder_breadboard.fzz) in Fritzing.
 
 You need a XIAO ESP32S3, a 1.8" ST7735 display, an MCP23008 in the 18-pin DIP package, five TTP223 touch pads, two 4.7 kΩ resistors, a BME280 module, WS2812B LED strips, and a JQ6500 with a small speaker. The power comes from the USB-C cable, so no battery, charger or booster is needed.
 
@@ -128,6 +130,7 @@ Upload the firmware first. Then add one part at a time, and check it before you 
 | [5](docs/breadboard_step_5.png) | JQ6500 and speaker | Every touch clicks. |
 
 - Unplug the USB cable before you change any wires.
+- The two red rails carry different voltages: 3.3 V at the top (red wires) and 5 V at the bottom (orange wires). Never connect them to each other.
 - The order of the pins differs between modules. Go by the names, not by the position in the picture.
 - The notch of the MCP23008 points to the left.
 - LED strips can need more than 500 mA. Use a USB charger with at least 1 A. Shorter strips work too.
@@ -298,6 +301,7 @@ The camera code can be tried by setting `USE_CAMERA` to `1` in `config.h`. It al
 
 - **Firmware and electronics:** [Vishal Soni](https://github.com/vishalqsoni)
 - **Case:** based on the [TR-109](https://github.com/directive0/TR-109) by Chris "directive0" Barrett (MIT license)
+- **Breadboard picture:** made with [Fritzing](https://fritzing.org), with parts by Adafruit, GOKUX, Dean Cording and John De Cristofaro
 - **LCARS backgrounds:** some of them come from [picorderOS](https://github.com/directive0/picorderOS)
 - **3D printing service:** [JustWay](https://justway.com)
 
