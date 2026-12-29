@@ -6,13 +6,13 @@
 ![Platform](https://img.shields.io/badge/platform-ESP32--S3-blue)
 ![IDE](https://img.shields.io/badge/IDE-Arduino-teal)
 ![License](https://img.shields.io/badge/license-MIT-green)
-[![Compile](https://github.com/vishalqsoni/Tricoder-Rev2/actions/workflows/compile.yml/badge.svg)](https://github.com/vishalqsoni/Tricoder-Rev2/actions/workflows/compile.yml)
+[![Compile](https://github.com/vishalqsoni/Tricoder-Rev3/actions/workflows/compile.yml/badge.svg)](https://github.com/vishalqsoni/Tricoder-Rev3/actions/workflows/compile.yml)
 
 <img width="3024" height="3024" alt="Tricorder Rev 3" src="https://github.com/user-attachments/assets/f29d8313-310d-4ffa-adbf-023179df9996" />
 
-**Rev 3 is the final version of this project.** The repository started with Rev 2, so its address may still say `Tricoder-Rev2`. The code in it is Rev 3.
+**Rev 3 is the final version of this project.** The repository started with Rev 2 and was called `Tricoder-Rev2`. Old links with that name still lead here.
 
-**Which branch?** `main` has the stable firmware version. The current code files are in `rev3-documented-code`, until [pull request #1](https://github.com/vishalqsoni/Tricoder-Rev2/pull/1) is merged.
+**Which branch?** `main` has the stable firmware version. The current code files are in `rev3-documented-code`, until [pull request #1](https://github.com/vishalqsoni/Tricoder-Rev3/pull/1) is merged.
 
 The full build story, with photos and videos, is on Hackster: [Star Trek Tricorder: A Forgotten Build Brought Back to Life](https://www.hackster.io/iwantmyspace2002/star-trek-tricorder-a-forgotten-build-brought-back-to-life-8a4cb5).
 
@@ -147,7 +147,7 @@ Upload the firmware first. Then add one part at a time, and check it before you 
 Click **Code > Download ZIP** at the top of this page and unpack it, or use git:
 
 ```bash
-git clone https://github.com/vishalqsoni/Tricoder-Rev2.git
+git clone https://github.com/vishalqsoni/Tricoder-Rev3.git
 ```
 
 ### 2. Prepare the Arduino IDE
