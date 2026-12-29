@@ -42,7 +42,7 @@ The full build story, with photos and videos, is on Hackster: [Star Trek Tricord
 - **Alert:** a warning text that types itself out.
 - **Sound:** 5 audio clips on a JQ6500 module: startup, click, scanning, alarm and a funny clip.
 - **Two more touch pads:** `E` switches the lights, and `F1F2` starts the alert.
-- **Battery screen:** voltage, current, power and a charge bar.
+- **Power screen:** voltage, current and power. The charge bar is [not a real battery level](#known-limit-the-charge-bar).
 - **Longer battery life:** the sensors sleep when they are not needed, and the lights can be switched off.
 - **Cleaner code:** every part has its own file, named after what it does, and all settings are in one place.
 
@@ -52,7 +52,7 @@ The full build story, with photos and videos, is on Hackster: [Star Trek Tricord
 |---|---|
 | LCARS-style screen | Menu and screens on a 1.8" ST7735 TFT (160 x 128 pixels) |
 | Environment | Temperature and air pressure from a BME280. The altitude is estimated from the pressure. |
-| Battery | Voltage, current, power and charge from an INA219 |
+| Power | Voltage, current and power on the 5 V side, from an INA219 |
 | Touch | 6 TTP223 touch pads, read through one MCP23008 chip |
 | Lights | 35 WS2812B LEDs on two strips |
 | Sound | JQ6500 module with its own memory for the audio clips |
@@ -69,7 +69,7 @@ The full build story, with photos and videos, is on Hackster: [Star Trek Tricord
 | Seeed Studio XIAO ESP32S3 Sense | Controller |
 | ST7735 1.8" TFT, 160 x 128 | Screen |
 | BME280 | Temperature and pressure |
-| INA219 | Battery voltage, current and power |
+| INA219 | Voltage, current and power on the 5 V side, after the booster |
 | MCP23008 | Reads the touch pads |
 | TTP223 x 6 | Touch pads (one is a spare) |
 | WS2812B-2020 x 35 | Lights: 20 on strip 1, 15 on strip 2 |
@@ -138,7 +138,7 @@ Upload the firmware first. Then add one part at a time, and check it before you 
 - The order of the pins differs between modules. Go by the names, not by the position in the picture.
 - The notch of the MCP23008 points to the left.
 - LED strips can need more than 500 mA. Use a USB charger with at least 1 A. Shorter strips work too.
-- `BATT` says `NO SENSOR`, because there is no battery to measure.
+- `BATT` says `NO SENSOR`, because the INA219 is not part of this version.
 
 ---
 
@@ -206,7 +206,7 @@ INA219 not found
 | `PRESS` | Air pressure in hPa |
 | `ALT` | Altitude in meters, estimated from the pressure |
 | `TEMP` | Temperature in °C |
-| `BATT` | Voltage, current, power and charge of the battery |
+| `BATT` | Voltage, current and power on the 5 V side. The charge bar stays near 100%, see below. |
 | `FUNNY` | A starship picture and a Star Trek audio clip, just for fun |
 
 The camera screen is not finished yet, so `CAMERA` is only in the menu when `USE_CAMERA` is `1` in `config.h`.
@@ -219,6 +219,10 @@ The camera screen is not finished yet, so `CAMERA` is only in the menu when `USE
 The altitude comes from the barometric formula, with 1013.25 hPa as the pressure at sea level. The real pressure at sea level changes with the weather, so it is only an estimate:
 
 $$h = 44330 \left(1 - \left(\frac{P}{P_0}\right)^{0.1903}\right)$$
+
+### Known limit: the charge bar
+
+The INA219 is connected after the booster, so it measures the steady 5 V side and not the battery. The charge bar maps 3.0 to 4.2 V onto 0 to 100%, so it stays near 100% whatever the battery level is. If you build your own, put the INA219 between the battery and the booster. Then the bar can follow the battery.
 
 ---
 
