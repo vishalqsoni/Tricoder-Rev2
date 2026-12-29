@@ -1,3 +1,12 @@
+/*
+ * Gauge artwork with scales for temperature, pressure and humidity. Background of
+ * the temperature screen (ui.cpp). The gauges are part of the picture and do not
+ * move.
+ *
+ * 160 x 128 pixels, 16-bit RGB565 color (5 bits red, 6 green, 5 blue), row by row
+ * from the top left. PROGMEM keeps the picture in flash instead of RAM.
+ */
+
 #define BACKGROUND_HEIGHT 128
 #define BACKGROUND_WIDTH 160
 

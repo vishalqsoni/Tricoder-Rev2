@@ -1,3 +1,11 @@
+/*
+ * LCARS frame with one bar at the top and one at the bottom. Background of the
+ * altitude screen (ui.cpp).
+ *
+ * 160 x 128 pixels, 16-bit RGB565 color (5 bits red, 6 green, 5 blue), row by row
+ * from the top left. PROGMEM keeps the picture in flash instead of RAM.
+ */
+
 #define LCARSBURGERFRAME_HEIGHT 128
 #define LCARSBURGERFRAME_WIDTH 160
 

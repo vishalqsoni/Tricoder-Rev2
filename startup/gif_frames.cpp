@@ -1,3 +1,11 @@
+/*
+ * gif_frames.cpp - Pictures for the startup animation
+ *
+ * start_gif/ holds one header file per picture of the original GIF, converted to
+ * 160 x 128 RGB565. To add a picture, include its file and add its name to
+ * gifFrames. The count at the bottom updates itself.
+ */
+
 #include "gif_frames.h"
 
 // include all frame headers
@@ -70,4 +78,5 @@ frame_31_delay_0_1s
 
 };
 
+// Size of the whole list divided by the size of one entry = number of pictures
 const int gifFrameCount = sizeof(gifFrames) / sizeof(gifFrames[0]);

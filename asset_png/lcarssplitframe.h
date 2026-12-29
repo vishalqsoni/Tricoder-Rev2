@@ -1,3 +1,11 @@
+/*
+ * LCARS split frame in pink and white. Used by the battery screen (main.ino) and
+ * the alert screen (alert.cpp).
+ *
+ * 160 x 128 pixels, 16-bit RGB565 color (5 bits red, 6 green, 5 blue), row by row
+ * from the top left. PROGMEM keeps the picture in flash instead of RAM.
+ */
+
 #define LCARSSPLITFRAME_HEIGHT 128
 #define LCARSSPLITFRAME_WIDTH 160
 

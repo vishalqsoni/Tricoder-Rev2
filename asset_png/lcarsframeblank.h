@@ -1,3 +1,11 @@
+/*
+ * LCARS frame for the main menu: orange bars on the left, top and bottom, with an
+ * empty black area for the menu text. Drawn by main.ino.
+ *
+ * 160 x 128 pixels, 16-bit RGB565 color (5 bits red, 6 green, 5 blue), row by row
+ * from the top left. PROGMEM keeps the picture in flash instead of RAM.
+ */
+
 #define LCARSFRAMEBLANK_HEIGHT 128
 #define LCARSFRAMEBLANK_WIDTH 160
 

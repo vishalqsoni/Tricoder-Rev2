@@ -1,3 +1,10 @@
+/*
+ * Yellow graph grid. Background of the pressure screen (ui.cpp).
+ *
+ * 160 x 128 pixels, 16-bit RGB565 color (5 bits red, 6 green, 5 blue), row by row
+ * from the top left. PROGMEM keeps the picture in flash instead of RAM.
+ */
+
 #define BACKGRAPH_HEIGHT 128
 #define BACKGRAPH_WIDTH 160
 

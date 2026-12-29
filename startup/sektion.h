@@ -1,3 +1,10 @@
+/*
+ * Section 31 splash screen, shown for 2.4 s when the device starts (startup.cpp).
+ *
+ * 160 x 128 pixels, 16-bit RGB565 color (5 bits red, 6 green, 5 blue), row by row
+ * from the top left. PROGMEM keeps the picture in flash instead of RAM.
+ */
+
 #define SEKTION31SQ_HEIGHT 128
 #define SEKTION31SQ_WIDTH 160
 
