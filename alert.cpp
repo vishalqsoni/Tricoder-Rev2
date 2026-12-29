@@ -8,8 +8,8 @@
  *
  * Every 50 ms the text area is cleared, the finished lines are printed in full,
  * and the current line is printed up to charIndex. Then charIndex goes up by
- * one. At the end of a line, typing moves to the next one. After the last line
- * it starts again from the top.
+ * one. Once a whole line has been printed, typing moves to the next one. After
+ * the last line, the full message stays for 1 second and then starts again.
  */
 
 #include "alert.h"
@@ -27,9 +27,14 @@ static uint32_t lastUpdate = 0;
 static uint8_t currentLine = 0;
 static uint8_t charIndex = 0;
 
-// How long the alert lasts, and the time between two characters, in ms
+// How long the alert lasts, the time between two characters, and how long the
+// full message stays before it starts again, in ms
 #define ALERT_DURATION 7000
 #define CHAR_DELAY 50
+#define MESSAGE_HOLD 1000
+
+// Time to wait before the next step: CHAR_DELAY, or MESSAGE_HOLD after the last line
+static uint32_t stepDelay = CHAR_DELAY;
 
 // ===== TEXT =====
 // Change the warning here. If you add or remove a line, update TOTAL_LINES.
@@ -60,6 +65,7 @@ void alertStart()
 
   currentLine = 0;
   charIndex = 0;
+  stepDelay = CHAR_DELAY;
 
   // draw alert background
   tft->drawRGBBitmap(0, 0, lcarssplitframe, 160, 128);
@@ -78,8 +84,9 @@ bool alertRun()
   uint32_t now = millis();
 
   // ===== DRAW TEXT =====
-  if (now - lastUpdate >= CHAR_DELAY) {
+  if (now - lastUpdate >= stepDelay) {
     lastUpdate = now;
+    stepDelay = CHAR_DELAY;
 
     // clear text area only
     tft->fillRect(20, 35, 140, 60, ST77XX_BLACK);
@@ -100,17 +107,19 @@ bool alertRun()
       tft->print(lines[currentLine][i]);
     }
 
-    charIndex++;
-
-    // move next line
-    // ('\0' marks the end of the text, so this line is finished)
+    // '\0' marks the end of the text: the whole line has just been printed, so
+    // move to the next one. Otherwise show one more character next time.
     if (lines[currentLine][charIndex] == '\0') {
       charIndex = 0;
       currentLine++;
 
       if (currentLine >= TOTAL_LINES) {
-        currentLine = 0;  // loop text
+        currentLine = 0;           // loop text
+        stepDelay = MESSAGE_HOLD;  // but leave the full message up first
       }
+    }
+    else {
+      charIndex++;
     }
   }
 

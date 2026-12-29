@@ -4,7 +4,8 @@
  * How the screens avoid flicker:
  *   1. The LCARS picture is drawn once, when a screen opens.
  *   2. After that, only the small area that holds the text is redrawn.
- *   3. A sensor value is redrawn only when it has changed enough to matter.
+ *   3. A sensor value is redrawn only when the screen has just been opened, or
+ *      when the value has changed enough to matter.
  *
  * To add a menu entry, add its name to menuItems, increase MENU_SIZE in ui.h,
  * and handle its number in drawSubMenu() or main.ino.
@@ -38,6 +39,10 @@ bool inSubMenu = false;
 // ===== INTERNAL REFERENCE =====
 // Display used by every function in this file. Set by ui_init().
 static Adafruit_ST7735* _tft = nullptr;
+
+// True when a screen has just been opened. Its value must then be drawn even if it
+// is the same as on the last visit, because the background has covered it.
+static bool screenJustOpened = false;
 
 void ui_init(Adafruit_ST7735 &display) {
   _tft = &display;
@@ -114,6 +119,7 @@ void drawSubMenu() {
   if (!_tft) return;
 
   _tft->fillScreen(ST77XX_BLACK);
+  screenJustOpened = true;
 
   if (selectedIndex == 2) {
     // Pressure: yellow graph grid
@@ -165,7 +171,8 @@ void updateSensorUI() {
 
   // update only if changed → no flicker
   // 0.2 is the smallest change that is redrawn (hPa, m or degrees C)
-  if (fabs(value - *lastPtr) < 0.2) return;
+  if (!screenJustOpened && fabs(value - *lastPtr) < 0.2) return;
+  screenJustOpened = false;
   *lastPtr = value;
 
   // Clear the old number, then print the new one with its unit

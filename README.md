@@ -54,6 +54,7 @@ Rev 3 is the new version of the Tricorder. It adds:
 - **LCARS screen animations:** a 31-frame startup animation, a 15-frame scanning animation, and an alert that types itself out.
 - **5 audio clips:** startup, click, scanning, alarm and a funny clip, played by the JQ6500 module.
 - **Red LED alert:** all 35 LEDs turn red while the alert screen is showing.
+- **Display fixes:** the alert message is now shown in full, and sensor values appear as soon as a screen opens.
 
 ---
 
@@ -213,7 +214,7 @@ When a mode ends, a `returnedFromScan` / `returnedFromAlert` flag triggers a one
 - **`ui_init(tft)`** stores a pointer to the display; every draw function guards against a null pointer.
 - **`drawMenu()`** renders a 3-item carousel: previous item small cyan on top, selected item large yellow in the middle, next item small cyan below. Indices wrap with modulo, so the menu scrolls forever. It clears only the text region (`fillRect`), never the LCARS frame around it — no flicker.
 - **`drawSubMenu()`** picks the background per screen: graph background for PRESS, LCARS burger frame for ALT, plain background for TEMP, plus a small `A / OK / BACK` hint bar via `drawUIOverlay()`.
-- **`updateSensorUI()`** implements flicker-free live values: it remembers the last drawn value per screen and only redraws when the new reading differs by more than 0.2. Values print in green size-2 text with the proper unit (`hPa`, `m`, `C`).
+- **`updateSensorUI()`** implements flicker-free live values: it remembers the last drawn value per screen and only redraws when the screen has just been opened or the new reading differs by more than 0.2. Values print in green size-2 text with the proper unit (`hPa`, `m`, `C`).
 
 ### `mcp23008.cpp` / `mcp23008.h` — Touch Input
 
@@ -278,7 +279,7 @@ Each effect keeps its own timestamp and advances only when its interval has elap
 **Self-contained mode with a typewriter text effect.**
 
 - **`alertStart()`** draws the split LCARS frame and resets the animation state; `main.ino` plays the alarm sound alongside.
-- **`alertRun()`** types out three lines — `CORE INSTABILITY`, `POWER LEVEL CRITICAL`, `INITIATE CONTAINMENT` — one character every 50 ms. Completed lines stay on screen; when all three finish, the text loops. Only the text rectangle is cleared each tick, keeping the frame intact.
+- **`alertRun()`** types out three lines — `CORE INSTABILITY`, `POWER LEVEL CRITICAL`, `INITIATE CONTAINMENT` — one character every 50 ms. Completed lines stay on screen; when all three finish, the full message stays for 1 s, then the text loops. Only the text rectangle is cleared each tick, keeping the frame intact.
 - The mode self-terminates after 7 s (`ALERT_DURATION`). `alertRun()` returns `true` while active — that return value is what lets `main.ino` skip the rest of the loop (priority pre-emption).
 
 ### `scanning_run.cpp` / `scanning_frames.h` — Scanning Animation
