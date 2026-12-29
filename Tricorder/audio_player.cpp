@@ -1,71 +1,51 @@
 /*
- * audio.cpp - Talks to the JQ6500 MP3 module
+ * audio_player.cpp - Sounds
  *
- * See audio.h for the list of tracks.
+ * Every command to the JQ6500 has the same form:
+ *
+ *   7E   number of bytes that follow   command   values   EF
+ *
+ * There are libraries for this module, but they wait for its answer after every command,
+ * and the lights stand still during that time. These few lines do not wait.
  */
 
-#include "audio.h"
+#include "audio_player.h"
+#include "config.h"
+#include <initializer_list>
 
-// Keeps the UART and the pin numbers. Nothing is sent until begin() is called.
-Audio::Audio(HardwareSerial &serial, int rx, int tx)
-  : mySerial(serial), mp3(serial) {
-  rxPin = rx;
-  txPin = tx;
+// Commands of the JQ6500
+constexpr uint8_t COMMAND_PLAY_TRACK = 0x03;
+constexpr uint8_t COMMAND_VOLUME     = 0x06;
+constexpr uint8_t COMMAND_RESET      = 0x0C;
+constexpr uint8_t COMMAND_PLAY_MODE  = 0x11;
+
+constexpr uint8_t PLAY_ONCE = 4;  // Play mode: play one track, then stop
+
+static void sendCommand(std::initializer_list<uint8_t> command) {
+  while (Serial2.available()) Serial2.read();  // Throw away old answers
+
+  Serial2.write((uint8_t)0x7E);
+  Serial2.write((uint8_t)(command.size() + 1));  // + 1 for the EF at the end
+  for (uint8_t value : command) Serial2.write(value);
+  Serial2.write((uint8_t)0xEF);
 }
 
-// Opens the serial line, restarts the module, then sets the volume and play mode.
-void Audio::begin() {
-  // 9600 baud, 8 data bits, no parity, 1 stop bit: the JQ6500 default
-  mySerial.begin(9600, SERIAL_8N1, rxPin, txPin);
+void audioBegin() {
+  // 9600 baud is the fixed speed of the module
+  Serial2.begin(9600, SERIAL_8N1, PIN_AUDIO_RX, PIN_AUDIO_TX);
 
-  // Give the module time to power up, then restart it so it is in a known state
-  delay(1000);
-  mp3.reset();
-  delay(500);
+  // The module needs about a second after power-on before it listens, and some more time
+  // after a reset. It ignores commands that come too early.
+  while (millis() < 1000) delay(10);
+  sendCommand({COMMAND_RESET});
+  delay(2000);
 
-  mp3.setVolume(30);  // 🔊 Max volume
-  // Play the chosen track once, then stop
-  mp3.setLoopMode(MP3_LOOP_ONE_STOP); // 🔥 Important
+  sendCommand({COMMAND_VOLUME, AUDIO_VOLUME});
+  delay(300);
+  sendCommand({COMMAND_PLAY_MODE, PLAY_ONCE});
+  delay(300);
 }
 
-// ===== PRIVATE =====
-// Starts a track by its number. It does not wait for the sound to end.
-void Audio::playTrack(uint8_t track) {
-  mp3.playFileByIndexNumber(track);
-}
-
-// ===== AUDIO FUNCTIONS =====
-// One named function per sound, so the rest of the code never needs track numbers.
-// To add a sound, copy it to the module as track 6, then add a function here and
-// in audio.h.
-
-// Alert mode (about 1.4 s)
-void Audio::playAlarm() {
-  playTrack(1);
-}
-
-// Touch pad click (about 0.6 s)
-void Audio::playClick() {
-  playTrack(2);
-}
-
-// Funny clip (about 19 s). Ready to use, but main.ino does not call it yet.
-void Audio::playFunny() {
-  playTrack(3);
-}
-
-// Scanning mode (about 15 s)
-void Audio::playScanning() {
-  playTrack(4);
-}
-
-// Startup sound (about 17 s). It keeps playing after the startup animation ends.
-void Audio::playStartup() {
-  playTrack(5);
-}
-
-// Values above 30 are limited to 30, the loudest setting.
-void Audio::setVolume(uint8_t vol) {
-  if (vol > 30) vol = 30;
-  mp3.setVolume(vol);
+void audioPlay(Sound sound) {
+  sendCommand({COMMAND_PLAY_TRACK, 0, sound});  // 0 is the high byte of the track number
 }

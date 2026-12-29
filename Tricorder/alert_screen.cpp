@@ -1,139 +1,71 @@
 /*
- * alert.cpp - Alert screen with a typing effect
+ * alert_screen.cpp - Alert that types a warning, letter by letter
  *
- * How the typing effect works:
- *
- *   currentLine   the line that is being typed
- *   charIndex     how many characters of that line are visible
- *
- * Every 50 ms the text area is cleared, the finished lines are printed in full,
- * and the current line is printed up to charIndex. Then charIndex goes up by
- * one. Once a whole line has been printed, typing moves to the next one. After
- * the last line, the full message stays for 1 second and then starts again.
+ * When the whole message has been typed, it stays for a moment and then starts again,
+ * until the time is up.
  */
 
-#include "alert.h"
-#include "asset_png/lcarssplitframe.h"
+#include "alert_screen.h"
+#include "config.h"
+#include "display.h"
+#include "graphics/split_frame.h"
 
-static Adafruit_ST7735* tft = nullptr;
-
-// True while the alert is showing
-static bool active = false;
-// When the alert started, and when the last character was typed, in ms
-static uint32_t startTime = 0;
-static uint32_t lastUpdate = 0;
-
-// Typing position
-static uint8_t currentLine = 0;
-static uint8_t charIndex = 0;
-
-// How long the alert lasts, the time between two characters, and how long the
-// full message stays before it starts again, in ms
-#define ALERT_DURATION 7000
-#define CHAR_DELAY 50
-#define MESSAGE_HOLD 1000
-
-// Time to wait before the next step: CHAR_DELAY, or MESSAGE_HOLD after the last line
-static uint32_t stepDelay = CHAR_DELAY;
-
-// ===== TEXT =====
-// Change the warning here. If you add or remove a line, update TOTAL_LINES.
-const char* lines[] = {
+// The message. Up to 4 lines of 23 letters fit on the screen.
+static const char *const MESSAGE[] = {
   "CORE INSTABILITY",
   "POWER LEVEL CRITICAL",
   "INITIATE CONTAINMENT"
 };
+constexpr uint8_t LINE_COUNT = sizeof(MESSAGE) / sizeof(MESSAGE[0]);
 
-#define TOTAL_LINES 3
+// Position of the first letter, and the distance to the next letter and the next line
+constexpr int16_t TEXT_X = 20;
+constexpr int16_t TEXT_Y = 40;
+constexpr int16_t LETTER_WIDTH = 6;
+constexpr int16_t LINE_HEIGHT = 15;
 
-//////////////////////////////////////////////////////////////
-// Remembers which display to draw on
-void alertInit(Adafruit_ST7735* display)
-{
-  tft = display;
+static uint32_t startMs;     // When the alert started
+static uint32_t lastStepMs;  // When the last letter was typed
+static uint8_t line;         // Line and letter that come next
+static uint8_t letter;
+
+// Clears the text and goes back to the first letter
+static void restartMessage() {
+  tft.fillRect(20, 35, 140, 60, ST77XX_BLACK);
+  line = 0;
+  letter = 0;
 }
 
-//////////////////////////////////////////////////////////////
-// main.ino calls this when touch pad F1F2 is pressed, and plays the alarm sound
-void alertStart()
-{
-  if (!tft) return;
-
-  active = true;
-  startTime = millis();
-  lastUpdate = 0;
-
-  currentLine = 0;
-  charIndex = 0;
-  stepDelay = CHAR_DELAY;
-
-  // draw alert background
-  tft->drawRGBBitmap(0, 0, lcarssplitframe, 160, 128);
-
-  tft->setTextSize(1);
-  tft->setTextColor(ST77XX_GREEN, ST77XX_BLACK);
+void alertOpen() {
+  displayPicture(split_frame);
+  restartMessage();
+  startMs = millis();
+  lastStepMs = startMs;
 }
 
-//////////////////////////////////////////////////////////////
-// Types the next character when it is due. Returns true while the alert is showing,
-// so main.ino can skip the menu and the sensors until it ends.
-bool alertRun()
-{
-  if (!active || !tft) return false;
-
+bool alertUpdate() {
   uint32_t now = millis();
+  if (now - startMs >= ALERT_DURATION_MS) return false;
 
-  // ===== DRAW TEXT =====
-  if (now - lastUpdate >= stepDelay) {
-    lastUpdate = now;
-    stepDelay = CHAR_DELAY;
+  bool messageComplete = (line == LINE_COUNT);
+  uint32_t waitMs = messageComplete ? ALERT_HOLD_MS : ALERT_LETTER_MS;
+  if (now - lastStepMs < waitMs) return true;
+  lastStepMs = now;
 
-    // clear text area only
-    tft->fillRect(20, 35, 140, 60, ST77XX_BLACK);
-
-    // The first line is at y = 40, and lines are 15 pixels apart
-    int y = 40;
-
-    // completed lines
-    for (int i = 0; i < currentLine; i++) {
-      tft->setCursor(20, y + i * 15);
-      tft->print(lines[i]);
-    }
-
-    // current line typing
-    tft->setCursor(20, y + currentLine * 15);
-
-    for (int i = 0; i < charIndex; i++) {
-      tft->print(lines[currentLine][i]);
-    }
-
-    // '\0' marks the end of the text: the whole line has just been printed, so
-    // move to the next one. Otherwise show one more character next time.
-    if (lines[currentLine][charIndex] == '\0') {
-      charIndex = 0;
-      currentLine++;
-
-      if (currentLine >= TOTAL_LINES) {
-        currentLine = 0;           // loop text
-        stepDelay = MESSAGE_HOLD;  // but leave the full message up first
-      }
-    }
-    else {
-      charIndex++;
-    }
+  if (messageComplete) {
+    restartMessage();
+    return true;
   }
 
-  // ===== STOP AFTER TIME =====
-  if (now - startTime >= ALERT_DURATION) {
-    active = false;
+  // Type one letter
+  char text[2] = {MESSAGE[line][letter], '\0'};
+  displayText(TEXT_X + letter * LETTER_WIDTH, TEXT_Y + line * LINE_HEIGHT, 1, ST77XX_GREEN, text);
+  letter++;
+
+  // '\0' marks the end of a line
+  if (MESSAGE[line][letter] == '\0') {
+    line++;
+    letter = 0;
   }
-
-  return active;
-}
-
-//////////////////////////////////////////////////////////////
-// main.ino uses this to redraw the menu once the alert is over
-bool isAlertActive()
-{
-  return active;
+  return true;
 }

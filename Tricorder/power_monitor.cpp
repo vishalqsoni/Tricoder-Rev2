@@ -1,64 +1,30 @@
-#include "ina.h"
-#include <Wire.h>
+/*
+ * power_monitor.cpp - Voltage, current and power (INA219)
+ */
+
+#include "power_monitor.h"
+#include "config.h"
 #include <Adafruit_INA219.h>
-#include <Arduino.h>
 
-// ===== INA OBJECT =====
-static Adafruit_INA219 ina;
+static Adafruit_INA219 ina219(POWER_MONITOR_ADDRESS);
+static bool found = false;
 
-// ===== STATE =====
-static bool inaActive = false;
-static uint32_t lastRead = 0;
-
-// ===== STORED VALUES =====
-static float voltage = 0;
-static float current = 0;
-static float power   = 0;
-
-//////////////////////////////////////////////////////////////
-// INIT
-//////////////////////////////////////////////////////////////
-void ina_init()
-{
-  ina.begin();   // default address 0x40
+void powerBegin() {
+  found = ina219.begin();
+  Serial.println(found ? "INA219 ok" : "INA219 not found");
+  if (found) ina219.powerSave(true);  // Sleep until the battery screen opens
 }
 
-//////////////////////////////////////////////////////////////
-// ENABLE / DISABLE
-//////////////////////////////////////////////////////////////
-void ina_setActive(bool state)
-{
-  inaActive = state;
+bool powerRead(PowerReading &reading) {
+  if (!found) return false;
+
+  ina219.powerSave(false);
+  delay(3);  // One measurement takes a little over 1 ms
+
+  reading.voltage = ina219.getBusVoltage_V();
+  reading.current = ina219.getCurrent_mA();
+  reading.power = ina219.getPower_mW();
+
+  ina219.powerSave(true);
+  return true;
 }
-
-//////////////////////////////////////////////////////////////
-// RUN (NON-BLOCKING)
-//////////////////////////////////////////////////////////////
-void ina_run()
-{
-  if (!inaActive) return;
-
-  uint32_t now = millis();
-
-  // read every 200 ms (good balance)
-  if (now - lastRead < 200) return;
-  lastRead = now;
-
-  voltage = ina.getBusVoltage_V();
-  current = ina.getCurrent_mA();
-  power   = ina.getPower_mW();
-
-  // optional debug
-  /*
-  Serial.print("V: "); Serial.print(voltage);
-  Serial.print(" I: "); Serial.print(current);
-  Serial.print(" P: "); Serial.println(power);
-  */
-}
-
-//////////////////////////////////////////////////////////////
-// GETTERS
-//////////////////////////////////////////////////////////////
-float ina_getVoltage() { return voltage; }
-float ina_getCurrent() { return current; }
-float ina_getPower()   { return power; }

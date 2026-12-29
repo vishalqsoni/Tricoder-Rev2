@@ -1,146 +1,106 @@
-#include "camera_tft.h"
-#include "esp_camera.h"
+/*
+ * camera_screen.cpp - Camera screen (not finished yet)
+ *
+ * The OV2640 camera of the XIAO ESP32S3 Sense sends JPEG pictures of 320 x 240 pixels.
+ * They are decoded in small blocks, and each block goes straight to the display. The
+ * display is smaller than the picture, so it shows the middle of it.
+ */
+
+#include "camera_screen.h"
+#include "config.h"
+#include "display.h"
+#include "graphics/split_frame.h"
+
+#if !USE_CAMERA
+
+void cameraOpen() {
+  displayPicture(split_frame);
+  displayText(20, 55, 1, ST77XX_GREEN, "CAMERA OFFLINE");
+}
+
+void cameraUpdate() {}
+void cameraClose() {}
+
+#else
+
 #include <JPEGDecoder.h>
-#include <Arduino.h>
+#include <esp_camera.h>
 
-static Adafruit_ST7735* tft = nullptr;
-static bool active = false;
+static bool running = false;
 
-// ===== CAMERA PINS =====
-#define PWDN_GPIO_NUM     -1
-#define RESET_GPIO_NUM    -1
-#define XCLK_GPIO_NUM     10
-#define SIOD_GPIO_NUM     40
-#define SIOC_GPIO_NUM     39
+// Returns the settings for the camera connector of the XIAO ESP32S3 Sense
+static camera_config_t cameraSettings() {
+  camera_config_t config = {};  // Everything that is not set below is 0
 
-#define Y9_GPIO_NUM       48
-#define Y8_GPIO_NUM       11
-#define Y7_GPIO_NUM       12
-#define Y6_GPIO_NUM       14
-#define Y5_GPIO_NUM       16
-#define Y4_GPIO_NUM       18
-#define Y3_GPIO_NUM       17
-#define Y2_GPIO_NUM       15
-#define VSYNC_GPIO_NUM    38
-#define HREF_GPIO_NUM     47
-#define PCLK_GPIO_NUM     13
-
-// ================= JPEG DRAW =================
-static void drawJPEG(int xpos, int ypos)
-{
-  uint16_t *pImg;
-  uint16_t mcu_w = JpegDec.MCUWidth;
-  uint16_t mcu_h = JpegDec.MCUHeight;
-
-  while (JpegDec.read()) {
-    pImg = JpegDec.pImage;
-
-    int mcu_x = JpegDec.MCUx * mcu_w + xpos;
-    int mcu_y = JpegDec.MCUy * mcu_h + ypos;
-
-    tft->drawRGBBitmap(mcu_x, mcu_y, pImg, mcu_w, mcu_h);
-  }
-}
-
-//////////////////////////////////////////////////////////////
-// INIT
-//////////////////////////////////////////////////////////////
-void camera_init(Adafruit_ST7735* display)
-{
-  tft = display;
-}
-
-//////////////////////////////////////////////////////////////
-// START (CRITICAL FIXED ORDER)
-//////////////////////////////////////////////////////////////
-void camera_start()
-{
-  if (active) return;
-  if (!tft) return;
-
-  delay(200);   // 🔥 VERY IMPORTANT (camera stability)
-
-  camera_config_t config;
-
-  config.ledc_channel = LEDC_CHANNEL_0;
-  config.ledc_timer   = LEDC_TIMER_0;
-
-  config.pin_d0 = Y2_GPIO_NUM;
-  config.pin_d1 = Y3_GPIO_NUM;
-  config.pin_d2 = Y4_GPIO_NUM;
-  config.pin_d3 = Y5_GPIO_NUM;
-  config.pin_d4 = Y6_GPIO_NUM;
-  config.pin_d5 = Y7_GPIO_NUM;
-  config.pin_d6 = Y8_GPIO_NUM;
-  config.pin_d7 = Y9_GPIO_NUM;
-
-  config.pin_xclk = XCLK_GPIO_NUM;
-  config.pin_pclk = PCLK_GPIO_NUM;
-  config.pin_vsync = VSYNC_GPIO_NUM;
-  config.pin_href  = HREF_GPIO_NUM;
-
-  config.pin_sscb_sda = SIOD_GPIO_NUM;
-  config.pin_sscb_scl = SIOC_GPIO_NUM;
-
-  config.pin_pwdn  = PWDN_GPIO_NUM;
-  config.pin_reset = RESET_GPIO_NUM;
+  config.pin_pwdn = -1;   // Not connected
+  config.pin_reset = -1;  // Not connected
+  config.pin_xclk = 10;
+  config.pin_sccb_sda = 40;
+  config.pin_sccb_scl = 39;
+  config.pin_d7 = 48;
+  config.pin_d6 = 11;
+  config.pin_d5 = 12;
+  config.pin_d4 = 14;
+  config.pin_d3 = 16;
+  config.pin_d2 = 18;
+  config.pin_d1 = 17;
+  config.pin_d0 = 15;
+  config.pin_vsync = 38;
+  config.pin_href = 47;
+  config.pin_pclk = 13;
 
   config.xclk_freq_hz = 20000000;
+  config.ledc_timer = LEDC_TIMER_0;
+  config.ledc_channel = LEDC_CHANNEL_0;
 
   config.pixel_format = PIXFORMAT_JPEG;
-  config.frame_size   = FRAMESIZE_QVGA;
-  config.jpeg_quality = 9;
-  config.fb_count     = 2;
+  config.frame_size = FRAMESIZE_QVGA;  // 320 x 240 pixels
+  config.jpeg_quality = 9;             // 0 is the best quality, 63 the lowest
+  config.fb_count = 2;
+  return config;
+}
 
-  esp_err_t err = esp_camera_init(&config);
+void cameraOpen() {
+  displayPicture(split_frame);
+  delay(200);  // The camera does not start reliably without this pause
 
-  if (err != ESP_OK) {
-    Serial.println("Camera failed");
+  camera_config_t config = cameraSettings();
+  running = (esp_camera_init(&config) == ESP_OK);
+  if (!running) {
+    displayText(20, 55, 1, ST77XX_RED, "CAMERA NOT FOUND");
     return;
   }
 
-  sensor_t * s = esp_camera_sensor_get();
-  s->set_hmirror(s, 0);
-  s->set_vflip(s, 1);
-
-  active = true;
+  // Flip the picture, so that it is the right way up on the display
+  sensor_t *sensor = esp_camera_sensor_get();
+  sensor->set_vflip(sensor, 1);
+  tft.fillScreen(ST77XX_BLACK);
 }
 
-//////////////////////////////////////////////////////////////
-// STOP
-//////////////////////////////////////////////////////////////
-void camera_stop()
-{
-  if (!active) return;
+void cameraUpdate() {
+  if (!running) return;
 
-  esp_camera_deinit();
-  active = false;
+  camera_fb_t *photo = esp_camera_fb_get();
+  if (!photo) return;
 
-  if (tft) tft->fillScreen(ST77XX_BLACK);
+  JpegDec.decodeArray(photo->buf, photo->len);
+
+  // Negative numbers: the picture is larger than the display and is cut off at the edges
+  int16_t left = (tft.width() - JpegDec.width) / 2;
+  int16_t top = (tft.height() - JpegDec.height) / 2;
+
+  while (JpegDec.read()) {
+    int16_t x = left + JpegDec.MCUx * JpegDec.MCUWidth;
+    int16_t y = top + JpegDec.MCUy * JpegDec.MCUHeight;
+    tft.drawRGBBitmap(x, y, JpegDec.pImage, JpegDec.MCUWidth, JpegDec.MCUHeight);
+  }
+
+  esp_camera_fb_return(photo);
 }
 
-//////////////////////////////////////////////////////////////
-// LOOP
-//////////////////////////////////////////////////////////////
-void camera_loop()
-{
-  if (!active || !tft) return;
-
-  camera_fb_t *fb = esp_camera_fb_get();
-  if (!fb) return;
-
-  JpegDec.decodeArray(fb->buf, fb->len);
-
-  int x = (128 - JpegDec.width) / 2;
-  int y = (160 - JpegDec.height) / 2;
-
-  drawJPEG(x, y);
-
-  esp_camera_fb_return(fb);
+void cameraClose() {
+  if (running) esp_camera_deinit();
+  running = false;
 }
 
-//////////////////////////////////////////////////////////////
-bool camera_isActive()
-{
-  return active;
-}
+#endif

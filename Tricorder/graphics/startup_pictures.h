@@ -1,82 +1,53 @@
 /*
- * gif_frames.cpp - Pictures for the startup animation
+ * startup_pictures.h - Pictures of the startup animation
  *
- * start_gif/ holds one header file per picture of the original GIF, converted to
- * 160 x 128 RGB565. To add a picture, include its file and add its name to
- * gifFrames. The count at the bottom updates itself.
+ * Each file in the startup folder holds one full-screen picture. They are compiled into
+ * flash, so no SD card is needed. To add one, include its file here and add its name to
+ * the list below. The list is shown from top to bottom.
  */
 
-#include "gif_frames.h"
+#pragma once
 
-// include all frame headers
-#include "../start_gif/frame_01_delay-0.1s.h"
-#include "../start_gif/frame_02_delay-0.1s.h"
-#include "../start_gif/frame_03_delay-0.1s.h"
-#include "../start_gif/frame_04_delay-0.1s.h"
-#include "../start_gif/frame_05_delay-0.1s.h"
-#include "../start_gif/frame_06_delay-0.1s.h"
-#include "../start_gif/frame_07_delay-0.1s.h"
-#include "../start_gif/frame_08_delay-0.1s.h"
-#include "../start_gif/frame_09_delay-0.1s.h"
-#include "../start_gif/frame_10_delay-0.1s.h"
-#include "../start_gif/frame_11_delay-0.1s.h"
-#include "../start_gif/frame_12_delay-0.1s.h"
-#include "../start_gif/frame_13_delay-0.1s.h"
-#include "../start_gif/frame_14_delay-0.1s.h"
-#include "../start_gif/frame_15_delay-0.1s.h"
-#include "../start_gif/frame_16_delay-0.1s.h"
-#include "../start_gif/frame_17_delay-0.1s.h"
-#include "../start_gif/frame_18_delay-0.1s.h"
-#include "../start_gif/frame_19_delay-0.1s.h"
-#include "../start_gif/frame_20_delay-0.1s.h"
-#include "../start_gif/frame_21_delay-0.1s.h"
-#include "../start_gif/frame_22_delay-0.1s.h"
-#include "../start_gif/frame_23_delay-0.1s.h"
-#include "../start_gif/frame_24_delay-0.1s.h"
-#include "../start_gif/frame_25_delay-0.1s.h"
-#include "../start_gif/frame_26_delay-0.1s.h"
-#include "../start_gif/frame_27_delay-0.1s.h"
-#include "../start_gif/frame_28_delay-0.1s.h"
-#include "../start_gif/frame_29_delay-0.1s.h"
-#include "../start_gif/frame_30_delay-0.1s.h"
-#include "../start_gif/frame_31_delay-0.1s.h"
+#include <Arduino.h>
 
-// frame pointer array
-const uint16_t* gifFrames[] = {
+#include "startup/startup_01.h"
+#include "startup/startup_02.h"
+#include "startup/startup_03.h"
+#include "startup/startup_04.h"
+#include "startup/startup_05.h"
+#include "startup/startup_06.h"
+#include "startup/startup_07.h"
+#include "startup/startup_08.h"
+#include "startup/startup_09.h"
+#include "startup/startup_10.h"
+#include "startup/startup_11.h"
+#include "startup/startup_12.h"
+#include "startup/startup_13.h"
+#include "startup/startup_14.h"
+#include "startup/startup_15.h"
+#include "startup/startup_16.h"
+#include "startup/startup_17.h"
+#include "startup/startup_18.h"
+#include "startup/startup_19.h"
+#include "startup/startup_20.h"
+#include "startup/startup_21.h"
+#include "startup/startup_22.h"
+#include "startup/startup_23.h"
+#include "startup/startup_24.h"
+#include "startup/startup_25.h"
+#include "startup/startup_26.h"
+#include "startup/startup_27.h"
+#include "startup/startup_28.h"
+#include "startup/startup_29.h"
+#include "startup/startup_30.h"
+#include "startup/startup_31.h"
 
-frame_01_delay_0_1s,
-frame_02_delay_0_1s,
-frame_03_delay_0_1s,
-frame_04_delay_0_1s,
-frame_05_delay_0_1s,
-frame_06_delay_0_1s,
-frame_07_delay_0_1s,
-frame_08_delay_0_1s,
-frame_09_delay_0_1s,
-frame_10_delay_0_1s,
-frame_11_delay_0_1s,
-frame_12_delay_0_1s,
-frame_13_delay_0_1s,
-frame_14_delay_0_1s,
-frame_15_delay_0_1s,
-frame_16_delay_0_1s,
-frame_17_delay_0_1s,
-frame_18_delay_0_1s,
-frame_19_delay_0_1s,
-frame_20_delay_0_1s,
-frame_21_delay_0_1s,
-frame_22_delay_0_1s,
-frame_23_delay_0_1s,
-frame_24_delay_0_1s,
-frame_25_delay_0_1s,
-frame_26_delay_0_1s,
-frame_27_delay_0_1s,
-frame_28_delay_0_1s,
-frame_29_delay_0_1s,
-frame_30_delay_0_1s,
-frame_31_delay_0_1s
-
+static const uint16_t *const STARTUP_PICTURES[] = {
+  startup_01, startup_02, startup_03, startup_04, startup_05,
+  startup_06, startup_07, startup_08, startup_09, startup_10,
+  startup_11, startup_12, startup_13, startup_14, startup_15,
+  startup_16, startup_17, startup_18, startup_19, startup_20,
+  startup_21, startup_22, startup_23, startup_24, startup_25,
+  startup_26, startup_27, startup_28, startup_29, startup_30,
+  startup_31
 };
-
-// Size of the whole list divided by the size of one entry = number of pictures
-const int gifFrameCount = sizeof(gifFrames) / sizeof(gifFrames[0]);

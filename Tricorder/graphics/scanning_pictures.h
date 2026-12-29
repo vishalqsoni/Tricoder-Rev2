@@ -1,48 +1,33 @@
 /*
- * scanning_frames.h - Pictures for the scanning animation
+ * scanning_pictures.h - Pictures of the scanning screen
  *
- * Each file in scanning_gif2/ holds one 160 x 128 picture as an array of 16-bit
- * RGB565 colors. They are compiled into flash, so no SD card is needed.
- *
- * To use another animation, change the folder name in the #include lines below.
- * scanning_gif/ and scanning_gif3/ hold two more sets of 15 pictures.
+ * Each file in the scanning folder holds one full-screen picture. They are compiled into
+ * flash, so no SD card is needed. To add one, include its file here and add its name to
+ * the list below. The list is shown from top to bottom.
  */
 
-#ifndef SCANNING_FRAMES_H
-#define SCANNING_FRAMES_H
+#pragma once
 
-#include <stdint.h>
+#include <Arduino.h>
 
-// ===== FULL RESOLUTION FRAMES (160x128) =====
-#include "scanning_gif2/1.h"
-#include "scanning_gif2/2.h"
-#include "scanning_gif2/3.h"
-#include "scanning_gif2/4.h"
-#include "scanning_gif2/5.h"
-#include "scanning_gif2/6.h"
-#include "scanning_gif2/7.h"
-#include "scanning_gif2/8.h"
-#include "scanning_gif2/9.h"
-#include "scanning_gif2/10.h"
-#include "scanning_gif2/11.h"
-#include "scanning_gif2/12.h"
-#include "scanning_gif2/13.h"
-#include "scanning_gif2/14.h"
-#include "scanning_gif2/15.h"
+#include "scanning/scanning_01.h"
+#include "scanning/scanning_02.h"
+#include "scanning/scanning_03.h"
+#include "scanning/scanning_04.h"
+#include "scanning/scanning_05.h"
+#include "scanning/scanning_06.h"
+#include "scanning/scanning_07.h"
+#include "scanning/scanning_08.h"
+#include "scanning/scanning_09.h"
+#include "scanning/scanning_10.h"
+#include "scanning/scanning_11.h"
+#include "scanning/scanning_12.h"
+#include "scanning/scanning_13.h"
+#include "scanning/scanning_14.h"
+#include "scanning/scanning_15.h"
 
-// pointer array
-// Pictures in playing order. scanning_run.cpp steps through this list.
-static const uint16_t* const scanningFrames[] = {
-  _1,_2,_3,_4,_5,
-  _6,_7,_8,_9,_10,
-  _11,_12,_13,_14,_15
+static const uint16_t *const SCANNING_PICTURES[] = {
+  scanning_01, scanning_02, scanning_03, scanning_04, scanning_05,
+  scanning_06, scanning_07, scanning_08, scanning_09, scanning_10,
+  scanning_11, scanning_12, scanning_13, scanning_14, scanning_15
 };
-
-// Must match the number of pictures in the list above
-#define SCAN_FRAME_COUNT 15
-
-// Size of each picture in pixels
-#define SCAN_WIDTH 160
-#define SCAN_HEIGHT 128
-
-#endif

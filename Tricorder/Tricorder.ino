@@ -1,293 +1,150 @@
-#include <SPI.h>
+/*
+ * Tricorder.ino - Firmware of the Star Trek Tricorder, Rev 3
+ *
+ * Board: Seeed Studio XIAO ESP32S3 Sense. Open this file in the Arduino IDE.
+ *
+ * This file only decides which screen is open and what a touch pad does. Every part of
+ * the Tricorder has its own .h and .cpp file:
+ *
+ *   config.h             pins, addresses and times
+ *   screens.h            names of all the screens
+ *
+ *   display              the TFT display
+ *   touch_pads           the six touch pads
+ *   audio_player         the sounds
+ *   led_animations       the light patterns
+ *   environment_sensor   temperature, pressure and altitude
+ *   power_monitor        voltage, current and power
+ *
+ *   startup_screen       splash screen and startup animation
+ *   menu_screen          main menu
+ *   sensor_screen        pressure, altitude and temperature
+ *   battery_screen       battery
+ *   scanning_screen      scanning animation
+ *   alert_screen         alert
+ *   camera_screen        camera (not finished yet, see config.h)
+ */
+
 #include <Wire.h>
-#include <Adafruit_GFX.h>
-#include <Adafruit_ST7735.h>
 
-// ===== MODULES =====
-#include "startup/startup.h"
-#include "startup/startup.cpp"
-#include "led.h"
-#include "mcp23008.h"
-#include "audio.h"
-#include "bme.h"
-#include "ui.h"
-#include "scanning_run.h"
-#include "ina.h"
-#include "alert.h"
+#include "config.h"
+#include "screens.h"
 
-// ===== UI ASSETS =====
-#include "asset_png/lcarsframeblank.h"
-#include "asset_png/lcarssplitframe.h"
+#include "audio_player.h"
+#include "display.h"
+#include "environment_sensor.h"
+#include "led_animations.h"
+#include "power_monitor.h"
+#include "touch_pads.h"
 
-// ===== TFT =====
-#define TFT_CS   4
-#define TFT_DC   5
-#define TFT_RST  6
+#include "alert_screen.h"
+#include "battery_screen.h"
+#include "camera_screen.h"
+#include "menu_screen.h"
+#include "scanning_screen.h"
+#include "sensor_screen.h"
+#include "startup_screen.h"
 
-Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_RST);
+// The screen that is open now
+Screen currentScreen = SCREEN_MENU;
 
-// ===== AUDIO =====
-Audio audio(Serial2, 44, 43);
-
-// ===== BUTTON LOCK =====
-bool buttonLock[6] = {false};
-
-// ===== FLAGS =====
-bool returnedFromScan = true;
-bool returnedFromAlert = true;
-
-// ===== INA SMOOTH =====
-float smoothI = 0;
-float smoothP = 0;
-
-//////////////////////////////////////////////////////////////
-// SETUP
-//////////////////////////////////////////////////////////////
-void setup()
-{
+void setup() {
   Serial.begin(115200);
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
 
-  Wire.begin(2, 3);  // I2C for INA
+  displayBegin();
+  ledsBegin();
+  touchPadsBegin();
+  environmentBegin();
+  powerBegin();
+  audioBegin();
 
-  SPI.begin(7, -1, 9, TFT_CS);
-  SPI.setFrequency(27000000);
-
-  tft.initR(INITR_BLACKTAB);
-  tft.setRotation(3);
-  tft.fillScreen(ST77XX_BLACK);
-
-  // Modules
-  led_init();
-  led_setEnabled(true);
-
-  mcp_init();
-  audio.begin();
-
-  bme_init();
-  bme_setActive(false);
-
-  ina_init();   // do not activate here
-
-  ui_init(tft);
-  scanningInit(&tft);
-  alertInit(&tft);
-
-  delay(300);
-  audio.playStartup();
-
-  startup(tft);
-
-  // Draw main menu
-  tft.fillScreen(ST77XX_BLACK);
-  tft.drawRGBBitmap(0, 0, lcarsframeblank, 160, 128);
-  drawMenu();
+  audioPlay(SOUND_STARTUP);
+  startupPlay();
+  openScreen(SCREEN_MENU);
 }
 
-//////////////////////////////////////////////////////////////
-// LOOP
-//////////////////////////////////////////////////////////////
-void loop()
-{
-  //////////////////////////////////////////////////////
-  // LED ALWAYS RUN (all red while the alert is showing)
-  //////////////////////////////////////////////////////
-  if (led_isEnabled()) {
-    if (isAlertActive()) led_alert();
-    else led_run();
+void loop() {
+  ledsUpdate(currentScreen == SCREEN_ALERT);
+
+  // The scan and the alert end by themselves. The menu comes back after them.
+  bool finished = !updateScreen();
+  if (finished) openScreen(SCREEN_MENU);
+
+  // A scan or an alert cannot be interrupted, so the touch pads are not read during one
+  if (currentScreen != SCREEN_SCANNING && currentScreen != SCREEN_ALERT) {
+    handleTouch(touchPadsRead());
   }
 
-  //////////////////////////////////////////////////////
-  // ALERT (HIGHEST PRIORITY)
-  //////////////////////////////////////////////////////
-  if (alertRun()) {
-    returnedFromAlert = false;
-    return;
+  delay(1);  // A short rest for the processor on every pass saves battery
+}
+
+// Draws a screen and makes it the current one
+void openScreen(Screen screen) {
+  if (currentScreen == SCREEN_CAMERA) cameraClose();
+  currentScreen = screen;
+
+  switch (screen) {
+    case SCREEN_MENU:     menuOpen();     break;
+    case SCREEN_SCANNING: scanningOpen(); break;
+    case SCREEN_ALERT:    alertOpen();    break;
+    case SCREEN_BATTERY:  batteryOpen();  break;
+    case SCREEN_CAMERA:   cameraOpen();   break;
+
+    case SCREEN_PRESSURE:
+    case SCREEN_ALTITUDE:
+    case SCREEN_TEMPERATURE:
+      sensorOpen(screen);
+      break;
+  }
+}
+
+// Lets the current screen show something new. Returns false when the screen has finished
+// and should be closed.
+bool updateScreen() {
+  switch (currentScreen) {
+    case SCREEN_MENU:     return true;  // Changes only when a pad is touched
+    case SCREEN_SCANNING: return scanningUpdate();
+    case SCREEN_ALERT:    return alertUpdate();
+    case SCREEN_BATTERY:  batteryUpdate(); return true;
+    case SCREEN_CAMERA:   cameraUpdate();  return true;
+
+    case SCREEN_PRESSURE:
+    case SCREEN_ALTITUDE:
+    case SCREEN_TEMPERATURE:
+      sensorUpdate();
+      return true;
+  }
+  return true;
+}
+
+// Does what the touched pad is for, and plays one sound
+void handleTouch(TouchPad pad) {
+  if (pad == PAD_NONE) return;
+
+  Sound sound = SOUND_CLICK;
+
+  if (pad == PAD_ALERT) {
+    openScreen(SCREEN_ALERT);
+    sound = SOUND_ALARM;
+  }
+  else if (pad == PAD_LEDS) {
+    ledsToggle();
+  }
+  else if (currentScreen != SCREEN_MENU) {
+    // On every other screen, both arrow pads go back to the menu
+    if (pad == PAD_UP || pad == PAD_DOWN) openScreen(SCREEN_MENU);
+  }
+  else if (pad == PAD_UP) {
+    menuMove(-1);
+  }
+  else if (pad == PAD_DOWN) {
+    menuMove(1);
+  }
+  else if (pad == PAD_SELECT) {
+    openScreen(menuSelected());
+    if (currentScreen == SCREEN_SCANNING) sound = SOUND_SCANNING;
   }
 
-  if (!isAlertActive() && !returnedFromAlert) {
-    returnedFromAlert = true;
-
-    tft.fillScreen(ST77XX_BLACK);
-    tft.drawRGBBitmap(0, 0, lcarsframeblank, 160, 128);
-    drawMenu();
-  }
-
-  //////////////////////////////////////////////////////
-  // SCANNING
-  //////////////////////////////////////////////////////
-  if (scanningRun()) {
-    returnedFromScan = false;
-    return;
-  }
-
-  if (!isScanningActive() && !returnedFromScan) {
-    returnedFromScan = true;
-
-    tft.fillScreen(ST77XX_BLACK);
-    tft.drawRGBBitmap(0, 0, lcarsframeblank, 160, 128);
-    drawMenu();
-  }
-
-  //////////////////////////////////////////////////////
-  // BUTTON INPUT
-  //////////////////////////////////////////////////////
-  uint8_t state = mcp_read();
-
-  for (int i = 0; i < 6; i++) {
-
-    bool pressed = state & (1 << i);
-
-    if (pressed && !buttonLock[i]) {
-
-      buttonLock[i] = true;
-      audio.playClick();
-
-      //////////////////////////////////////////////////////
-      // LED TOGGLE
-      //////////////////////////////////////////////////////
-      if (i == 3) {
-        led_setEnabled(!led_isEnabled());
-        return;
-      }
-
-      //////////////////////////////////////////////////////
-      // ALERT TRIGGER
-      //////////////////////////////////////////////////////
-      if (i == 5) {
-        alertStart();
-        audio.playAlarm();
-        return;
-      }
-
-      //////////////////////////////////////////////////////
-      // MENU NAVIGATION
-      //////////////////////////////////////////////////////
-      if (!inSubMenu) {
-
-        if (i == 2) {  // UP
-          selectedIndex--;
-          if (selectedIndex < 0) selectedIndex = MENU_SIZE - 1;
-          drawMenu();
-        }
-
-        if (i == 0) {  // DOWN
-          selectedIndex++;
-          if (selectedIndex >= MENU_SIZE) selectedIndex = 0;
-          drawMenu();
-        }
-
-        if (i == 1) {  // SELECT
-
-          //////////////////////////////////////////////////////
-          // SCAN FROM MENU (INDEX 1)
-          //////////////////////////////////////////////////////
-          if (selectedIndex == 1) {
-            scanningStart();
-            audio.playScanning();
-            return;
-          }
-
-          inSubMenu = true;
-
-          //////////////////////////////////////////////////////
-          // BATT SCREEN
-          //////////////////////////////////////////////////////
-          if (selectedIndex == 5) {
-            tft.fillScreen(ST77XX_BLACK);
-            tft.drawRGBBitmap(0, 0, lcarssplitframe, 160, 128);
-          }
-          else {
-            drawSubMenu();
-
-            if (selectedIndex >= 2 && selectedIndex <= 4) {
-              bme_setActive(true);
-            }
-          }
-        }
-      }
-
-      //////////////////////////////////////////////////////
-      // BACK FROM SUBMENU
-      //////////////////////////////////////////////////////
-      else {
-
-        if (i == 0 || i == 2) {
-
-          inSubMenu = false;
-
-          bme_setActive(false);
-
-          tft.fillScreen(ST77XX_BLACK);
-          tft.drawRGBBitmap(0, 0, lcarsframeblank, 160, 128);
-
-          drawMenu();
-        }
-      }
-    }
-
-    if (!pressed) buttonLock[i] = false;
-  }
-
-  //////////////////////////////////////////////////////
-  // INA POWER CONTROL
-  //////////////////////////////////////////////////////
-  if (inSubMenu && selectedIndex == 5) {
-    ina_setActive(true);
-  } else {
-    ina_setActive(false);
-  }
-
-  //////////////////////////////////////////////////////
-  // BME SENSOR
-  //////////////////////////////////////////////////////
-  if (inSubMenu && selectedIndex >= 2 && selectedIndex <= 4) {
-    bme_run();
-    updateSensorUI();
-  }
-
-  //////////////////////////////////////////////////////
-  // INA BATTERY SCREEN
-  //////////////////////////////////////////////////////
-  if (inSubMenu && selectedIndex == 5) {
-
-    ina_run();
-
-    float v = ina_getVoltage();
-    float rawI = ina_getCurrent();
-    float rawP = ina_getPower();
-
-    // smoothing
-    smoothI = rawI * 0.2 + smoothI * 0.8;
-    smoothP = rawP * 0.2 + smoothP * 0.8;
-
-    int percent = (v - 3.0) * 100 / (4.2 - 3.0);
-    percent = constrain(percent, 0, 100);
-
-    tft.fillRect(30, 35, 120, 80, ST77XX_BLACK);
-
-    tft.setTextColor(ST77XX_GREEN, ST77XX_BLACK);
-    tft.setCursor(30, 45);
-    tft.print("V: "); tft.print(v, 2); tft.print(" V");
-
-    tft.setTextColor(ST77XX_CYAN, ST77XX_BLACK);
-    tft.setCursor(30, 60);
-    tft.print("I: "); tft.print(smoothI, 1); tft.print(" mA");
-
-    tft.setTextColor(ST77XX_YELLOW, ST77XX_BLACK);
-    tft.setCursor(30, 75);
-    tft.print("P: "); tft.print(smoothP, 1); tft.print(" mW");
-
-    tft.setCursor(30, 90);
-    tft.print("BAT: "); tft.print(percent); tft.print("%");
-
-    int barWidth = map(percent, 0, 100, 0, 100);
-
-    uint16_t color = (percent > 60) ? ST77XX_GREEN :
-                     (percent > 30) ? ST77XX_YELLOW : ST77XX_RED;
-
-    tft.drawRect(30, 110, 100, 10, ST77XX_WHITE);
-    tft.fillRect(30, 110, barWidth, 10, color);
-
-    delay(120);
-  }
+  audioPlay(sound);
 }

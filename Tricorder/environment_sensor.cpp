@@ -1,60 +1,39 @@
-#include "bme.h"
-#include <Wire.h>
+/*
+ * environment_sensor.cpp - Temperature, pressure and altitude (BME280)
+ */
+
+#include "environment_sensor.h"
+#include "config.h"
 #include <Adafruit_BME280.h>
-#include <math.h>
+
+// Air pressure at sea level. The real value changes with the weather, so the altitude is
+// only an estimate.
+constexpr float SEA_LEVEL_HPA = 1013.25;
 
 static Adafruit_BME280 bme;
+static bool found = false;
 
-static bool bmeActive = false;
-static unsigned long lastBME = 0;
+void environmentBegin() {
+  found = bme.begin(ENVIRONMENT_ADDRESS) || bme.begin(ENVIRONMENT_ADDRESS_ALT);
+  Serial.println(found ? "BME280 ok" : "BME280 not found");
+  if (!found) return;
 
-static float pressureValue = 0;
-static float temperatureValue = 0;
-static float altitudeValue = 0;
-
-// ===== INIT =====
-void bme_init() {
-
-  if (!bme.begin(0x76)) {
-    bme.begin(0x77);
-  }
-
-  // Forced mode → ultra low power
-  bme.setSampling(
-    Adafruit_BME280::MODE_FORCED,
-    Adafruit_BME280::SAMPLING_X1,
-    Adafruit_BME280::SAMPLING_X1,
-    Adafruit_BME280::SAMPLING_X1,
-    Adafruit_BME280::FILTER_OFF
-  );
+  // Forced mode: the sensor sleeps until it is asked for a measurement. Humidity is not
+  // shown on any screen, so it is not measured.
+  bme.setSampling(Adafruit_BME280::MODE_FORCED,
+                  Adafruit_BME280::SAMPLING_X1,    // Temperature
+                  Adafruit_BME280::SAMPLING_X1,    // Pressure
+                  Adafruit_BME280::SAMPLING_NONE,  // Humidity
+                  Adafruit_BME280::FILTER_OFF);
 }
 
-// ===== ENABLE / DISABLE =====
-void bme_setActive(bool state) {
-  bmeActive = state;
+bool environmentRead(EnvironmentReading &reading) {
+  if (!found || !bme.takeForcedMeasurement()) return false;
+
+  reading.temperature = bme.readTemperature();
+  reading.pressure = bme.readPressure() / 100;  // Pa to hPa
+
+  // Barometric formula
+  reading.altitude = 44330 * (1 - pow(reading.pressure / SEA_LEVEL_HPA, 0.1903));
+  return true;
 }
-
-// ===== RUN =====
-void bme_run() {
-
-  // 🔥 HARD STOP
-  if (!bmeActive) return;
-
-  unsigned long now = millis();
-  if (now - lastBME < 2000) return;
-
-  lastBME = now;
-
-  // one-shot measurement
-  bme.takeForcedMeasurement();
-
-  temperatureValue = bme.readTemperature();
-  pressureValue = bme.readPressure() * 0.01f;
-
-  altitudeValue = 44330.0 * (1.0 - pow(pressureValue / 1013.25, 0.1903));
-}
-
-// ===== GETTERS =====
-float bme_getPressure() { return pressureValue; }
-float bme_getTemperature() { return temperatureValue; }
-float bme_getAltitude() { return altitudeValue; }

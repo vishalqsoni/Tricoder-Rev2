@@ -1,22 +1,11 @@
 /*
- * scanning_run.h - Scanning animation
- *
- * Plays 15 full-screen pictures in a loop for 16 seconds.
- *
- *   scanningInit()       call once in setup()
- *   scanningStart()      starts from the first picture
- *   scanningRun()        call on every pass of loop(), true while it is playing
- *   isScanningActive()   true while it is playing
+ * scanning_screen.h - Scanning animation
  */
 
-#ifndef SCANNING_RUN_H
-#define SCANNING_RUN_H
+#pragma once
 
-#include <Adafruit_ST7735.h>
+// Starts the animation from the first picture
+void scanningOpen();
 
-void scanningInit(Adafruit_ST7735* display);
-void scanningStart();
-bool scanningRun();
-bool isScanningActive();
-
-#endif
+// Shows the next picture when it is time for it. Returns false when the animation is over.
+bool scanningUpdate();

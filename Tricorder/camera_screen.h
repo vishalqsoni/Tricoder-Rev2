@@ -1,13 +1,18 @@
-#ifndef CAMERA_TFT_H
-#define CAMERA_TFT_H
+/*
+ * camera_screen.h - Camera screen (not finished yet)
+ *
+ * Switched off by default. Set USE_CAMERA to 1 in config.h to try it. With 0, the CAMERA
+ * entry of the menu only shows a message.
+ */
 
-#include <Adafruit_ST7735.h>
+#pragma once
 
-void camera_init(Adafruit_ST7735* display);
-void camera_start();
-void camera_stop();
-void camera_loop();
+// Starts the camera and opens the screen
+void cameraOpen();
 
-bool camera_isActive();
+// Shows the next picture from the camera. Call it on every pass of loop() while the
+// screen is open.
+void cameraUpdate();
 
-#endif
+// Switches the camera off again
+void cameraClose();

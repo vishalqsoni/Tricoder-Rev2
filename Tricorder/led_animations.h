@@ -1,41 +1,17 @@
 /*
- * led.h - LED animations
+ * led_animations.h - Light patterns
  *
- * 35 WS2812B LEDs on two strips:
- *
- *   Strip 1   20 LEDs   GPIO 8
- *   Strip 2   15 LEDs   GPIO 1
- *
- * Call led_init() once in setup() and led_run() on every pass of loop().
- * There is no delay() in this module. Each effect has its own timer, so the
- * LEDs keep moving while the screen, touch pads and sensors are working.
+ * 35 WS2812B LEDs on two strips: 20 on strip 1 and 15 on strip 2.
  */
 
-#ifndef LED_H
-#define LED_H
+#pragma once
 
-#include <stdint.h>
+// Starts both strips with all LEDs off. Call it once in setup().
+void ledsBegin();
 
-// ===== INIT =====
-// Starts both strips with all LEDs off
-void led_init();
+// Moves the light patterns. Call it on every pass of loop(). During an alert, all LEDs
+// are red.
+void ledsUpdate(bool alert);
 
-// ===== MAIN LOOP =====
-// Moves every effect that is due and updates the LEDs
-void led_run();
-
-// ===== CONTROL =====
-// Turns the animations on or off (touch pad E). Off also clears the LEDs.
-void led_setEnabled(bool state);
-// True while the animations are on
-bool led_isEnabled();
-
-// ===== MODES =====
-// Sets all 35 LEDs to red. Called instead of led_run() while the alert is showing.
-void led_alert();
-
-// ===== OFF =====
-// Turns every LED off
-void led_off();
-
-#endif
+// Switches the LEDs off, or on again
+void ledsToggle();

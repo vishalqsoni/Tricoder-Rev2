@@ -1,15 +1,8 @@
 /*
- * startup.h - Startup animation
- *
- * startup() shows the Section 31 splash screen, then plays the startup pictures.
- * It takes about 5.5 seconds. main.ino calls it once, from setup().
+ * startup_screen.h - Splash screen and startup animation
  */
 
-#ifndef STARTUP_H
-#define STARTUP_H
+#pragma once
 
-#include <Adafruit_ST7735.h>
-
-void startup(Adafruit_ST7735 &tft);
-
-#endif
+// Plays the whole startup sequence, about 15 seconds. Call it once in setup().
+void startupPlay();
